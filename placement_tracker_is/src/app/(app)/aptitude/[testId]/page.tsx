@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Volume2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,10 +28,10 @@ export default function AptitudeTestPage({ params }: { params: { testId: string 
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [isTimeUp, setIsTimeUp] = useState(false);
-  const [score, setScore] = useState<number | null>(null); // ✅ test score
-  const [totalQuestions, setTotalQuestions] = useState<number>(15); // ✅ total aptitude questions
+  const [score, setScore] = useState<number | null>(null);
+  const [totalQuestions, setTotalQuestions] = useState<number>(15);
+  const [isSpeaking, setIsSpeaking] = useState(false); // ✅ track if speaking
 
-  // local email (or placeholder)
   const email = typeof window !== 'undefined'
     ? localStorage.getItem('userEmail') || ''
     : '';
@@ -52,9 +52,8 @@ export default function AptitudeTestPage({ params }: { params: { testId: string 
         setQuestions(questionsData);
         setTimeLeft((testData?.duration || 0) * 60);
 
-        // fetch all aptitude questions count (for overall %)
         const allTestsSnap = await getDocs(collection(db, "app_test_ques"));
-        setTotalQuestions(allTestsSnap.size); // e.g. 15 total
+        setTotalQuestions(allTestsSnap.size);
       } catch (error) {
         console.error("Error fetching test data:", error);
       } finally {
@@ -72,7 +71,7 @@ export default function AptitudeTestPage({ params }: { params: { testId: string 
         setTimeLeft(prev => {
           if (!prev || prev <= 1) {
             clearInterval(timer);
-            handleSubmit(true); // auto-submit on timeout
+            handleSubmit(true);
             return 0;
           }
           return prev - 1;
@@ -95,6 +94,24 @@ export default function AptitudeTestPage({ params }: { params: { testId: string 
     setSelectedAnswers(prev => ({ ...prev, [currentQuestionIndex]: value }));
   };
 
+  // ✅ Text-to-Speech function
+  const handleListen = () => {
+    if (!questions[currentQuestionIndex]) return;
+
+    const questionText = questions[currentQuestionIndex].question;
+    const utterance = new SpeechSynthesisUtterance(questionText);
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.lang = 'en-IN';
+
+    setIsSpeaking(true);
+    speechSynthesis.speak(utterance);
+
+    utterance.onend = () => {
+      setIsSpeaking(false);
+    };
+  };
+
   const handleSubmit = async (auto = false) => {
     const allAnswered = Object.keys(selectedAnswers).length === questions.length;
     if (!allAnswered && !auto) {
@@ -102,17 +119,14 @@ export default function AptitudeTestPage({ params }: { params: { testId: string 
       return;
     }
 
-    // ✅ Calculate per-test score
     let correct = 0;
     questions.forEach((q, i) => {
       if (selectedAnswers[i] === q.ans) correct++;
     });
     setScore(correct);
 
-    // ✅ Calculate overall aptitude percentage (out of total 15)
     const percentage = ((correct / totalQuestions) * 100).toFixed(2);
 
-    // ✅ Update user document
     try {
       const userQuery = query(collection(db, "users"), where("email", "==", email));
       const userSnap = await getDocs(userQuery);
@@ -121,14 +135,13 @@ export default function AptitudeTestPage({ params }: { params: { testId: string 
         const old_score = userDoc.data().appti_score || 0;
 
         await updateDoc(doc(db, "users", userDoc.id), {
-          appti_score:old_score+ Number(percentage),
+          appti_score: old_score + Number(percentage),
         });
       }
     } catch (err) {
       console.error("Error updating user score:", err);
     }
 
-    // ✅ Show popup
     setIsTimeUp(true);
   };
 
@@ -157,7 +170,6 @@ export default function AptitudeTestPage({ params }: { params: { testId: string 
             </div>
           </div>
 
-          {/* 🔹 Progress bar */}
           <div className="mt-3">
             <Progress value={progressPercent} className="h-2" />
             <p className="text-sm text-muted-foreground mt-1 text-right">
@@ -170,10 +182,29 @@ export default function AptitudeTestPage({ params }: { params: { testId: string 
           {currentQuestion ? (
             <>
               <div className="mb-6">
-                <p className="mb-1 text-sm text-muted-foreground">
-                  Question {currentQuestionIndex + 1} of {questions.length}
-                </p>
-                <h2 className="text-lg font-semibold">{currentQuestion.question}</h2>
+                <div className="flex items-center justify-between">
+                  <p className="mb-1 text-sm text-muted-foreground">
+                    Question {currentQuestionIndex + 1} of {questions.length}
+                  </p>
+
+                  {/* 🔊 Listen button */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleListen}
+                    className="flex items-center gap-2 text-primary"
+                  >
+                    <Volume2 className="w-5 h-5" />
+                  </Button>
+                </div>
+
+                <h2
+                  className={`text-lg font-semibold transition-all duration-300 ${
+                    isSpeaking ? 'bg-yellow-100 text-black p-2 rounded-md' : ''
+                  }`}
+                >
+                  {currentQuestion.question}
+                </h2>
               </div>
 
               <RadioGroup
