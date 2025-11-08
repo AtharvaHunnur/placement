@@ -63,20 +63,19 @@ export default function AptitudeTestPage({ params }: { params: { testId: string 
         setTestDetails(testData);
 
         const questionRef = collection(db, "int_tests", params.testId, "questions");
-const questionSnap = await getDocs(questionRef);
+        const questionSnap = await getDocs(questionRef);
 
-const questionsData = questionSnap.docs.map((docSnap) => {
-  const data = docSnap.data();
-  return {
-    id: docSnap.id,
-    slno: data.slno ?? 0,
-    question: data.question ?? '',
-    options: Array.isArray(data.options) ? data.options : [],
-    correct_ans: data.correct_ans ?? '',
-    img_link: data.img_link ?? null,
-  };
-});
-
+        const questionsData = questionSnap.docs.map((docSnap) => {
+          const data = docSnap.data();
+          return {
+            id: docSnap.id,
+            slno: data.slno ?? 0,
+            question: data.question ?? '',
+            options: Array.isArray(data.options) ? data.options : [],
+            correct_ans: data.correct_ans ?? '',
+            img_link: data.img_link ?? null,
+          };
+        });
 
         setQuestions(questionsData);
         setTotalQuestions(questionsData.length);
@@ -97,7 +96,7 @@ const questionsData = questionSnap.docs.map((docSnap) => {
   useEffect(() => {
     if (loading || timeLeft == null) return;
     if (timeLeft <= 0) {
-      handleSubmit(true).catch(() => {});
+      handleSubmit(true).catch(() => { });
       return;
     }
 
@@ -105,7 +104,7 @@ const questionsData = questionSnap.docs.map((docSnap) => {
       setTimeLeft((prev) => {
         if (!prev || prev <= 1) {
           clearInterval(timer);
-          handleSubmit(true).catch(() => {});
+          handleSubmit(true).catch(() => { });
           return 0;
         }
         return prev - 1;
@@ -136,12 +135,6 @@ const questionsData = questionSnap.docs.map((docSnap) => {
     }
 
     const answeredCount = Object.keys(selectedAnswers).length;
-    const allAnswered = answeredCount === questions.length;
-    // if (!allAnswered && !auto) {
-    //   alert("Please answer all questions before submitting!");
-    //   return;
-    // }
-
     const negativeMarks = Number(testDetails.negativeMarks || 0);
 
     let correct = 0;
@@ -159,7 +152,7 @@ const questionsData = questionSnap.docs.map((docSnap) => {
     const percentageScore = denom > 0 ? (totalScore / denom) * 100 : 0;
     const percentageRounded = Math.max(0, Number(percentageScore.toFixed(2)));
 
-    setScore(totalScore);
+    setScore(Number(totalScore.toFixed(2)));
     setCorrectCount(correct);
     setWrongCount(wrong);
     setPercentage(percentageRounded);
@@ -296,10 +289,7 @@ const questionsData = questionSnap.docs.map((docSnap) => {
                 </Button>
 
                 {currentQuestionIndex === questions.length - 1 ? (
-                  <Button
-                    onClick={() => handleSubmit()}
-                    // disabled={Object.keys(selectedAnswers).length !== questions.length}
-                  >
+                  <Button onClick={() => handleSubmit()}>
                     Submit
                   </Button>
                 ) : (
@@ -326,8 +316,8 @@ const questionsData = questionSnap.docs.map((docSnap) => {
                     ✅ Correct Answers: <strong>{correctCount}</strong><br />
                     ❌ Wrong Answers: <strong>{wrongCount}</strong><br />
                     🧮 Negative Marks per Wrong: <strong>{testDetails.negativeMarks || 0}</strong><br /><br />
-                    Final Score: <strong>{score}/{questions.length}</strong><br />
-                    Percentage: <strong>{percentage}%</strong><br />
+                    Final Score: <strong>{score.toFixed(2)}/{questions.length}</strong><br />
+                    Percentage: <strong>{percentage.toFixed(2)}%</strong><br />
                     Your aptitude score has been updated successfully.
                   </p>
                 </>

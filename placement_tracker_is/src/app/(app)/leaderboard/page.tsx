@@ -12,7 +12,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { db } from '@/lib/firebase'; // Firestore init file
+import { db } from '@/lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
@@ -47,9 +47,9 @@ export default function LeaderboardPage() {
             id: doc.id,
             name: data.name || 'Unknown',
             email: data.email || '',
-            appti_score,
-            coding_score,
-            softskill_score,
+            appti_score: parseFloat(appti_score.toFixed(2)),
+            coding_score: parseFloat(coding_score.toFixed(2)),
+            softskill_score: parseFloat(softskill_score.toFixed(2)),
             readiness_score: parseFloat(readiness_score),
             optedIn: data.optedIn ?? true,
           });
@@ -119,14 +119,16 @@ export default function LeaderboardPage() {
                       />
                       <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                     </Avatar>
-                    <span className="font-medium">{user.name} {user.optedIn ? '' : '(Opted Out)'}</span>
+                    <span className="font-medium">
+                      {user.name} {user.optedIn ? '' : '(Opted Out)'}
+                    </span>
                   </div>
                 </TableCell>
-                <TableCell className="text-center">{user.appti_score}%</TableCell>
-                <TableCell className="text-center">{user.coding_score}%</TableCell>
-                <TableCell className="text-center">{user.softskill_score}%</TableCell>
+                <TableCell className="text-center">{user.appti_score.toFixed(2)}%</TableCell>
+                <TableCell className="text-center">{user.coding_score.toFixed(2)}%</TableCell>
+                <TableCell className="text-center">{user.softskill_score.toFixed(2)}%</TableCell>
                 <TableCell className="text-right font-semibold text-lg">
-                  {user.readiness_score}%
+                  {user.readiness_score.toFixed(2)}%
                 </TableCell>
               </TableRow>
             ))}
