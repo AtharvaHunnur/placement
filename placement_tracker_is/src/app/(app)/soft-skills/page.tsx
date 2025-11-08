@@ -79,9 +79,9 @@ export default function SoftSkillPage() {
     <div>
       {/* Header Section */}
       <div className="mb-6">
-        <h1 className="font-headline text-3xl font-bold">Soft Skill Practice</h1>
+        <h1 className="font-headline text-3xl font-bold">Soft Skill Practice </h1>
         <p className="text-muted-foreground">
-          Choose a test to begin your practice session.
+          Choose a test to begin your practice session and improve.
         </p>
       </div>
 
