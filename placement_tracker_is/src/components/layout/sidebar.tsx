@@ -42,6 +42,7 @@ const navItems = [
   { href: '/soft-skills', icon: ClipboardList, label: 'Soft Skills' },
   { href: '/practice-tips', icon: Lightbulb, label: 'Practice Tips' },
   { href: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
+  { href: '/mockinterview', icon: Settings, label: 'MockTest' },
 ];
 
 const intNavItems = [

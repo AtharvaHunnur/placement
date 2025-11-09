@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Clock, HelpCircle, PlayCircle } from 'lucide-react';
 import Link from 'next/link';
-import { db } from '@/lib/firebase';
+import { db } from '../lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
 import ReactPlayer from 'react-player';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -147,7 +147,7 @@ export default function SoftSkillPage() {
             {videos.map((video) => (
               <Card key={video.id} className="overflow-hidden shadow-lg">
                 <div className="aspect-video">
-                  <iframe width="560" height="315" src="https://www.youtube.com/embed/pJ7RgUCEd5M?si=8ygakokbBkOp0ESh" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                  <iframe width="560" height="315" src="https://www.youtube.com/embed/pJ7RgUCEd5M?si=8ygakokbBkOp0ESh" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
 
 
                 </div>
