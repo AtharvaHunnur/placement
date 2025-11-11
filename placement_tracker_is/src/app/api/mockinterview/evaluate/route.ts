@@ -1,30 +1,40 @@
-// app/api/mockinterview/evaluate/route.ts
 import { NextResponse } from "next/server";
 import { evaluateAnswerWithGemini } from "@/lib/gemini";
-import { db } from "../../../../lib/firebase";
-import { collection, addDoc } from "firebase/firestore";
 
+/**
+ * POST /api/mockinterview/evaluate
+ * Body: { question: string, answer: string }
+ * Returns: { success: true, feedback: string }
+ */
 export async function POST(req: Request) {
   try {
-    const { question, answer, studentId = null } = await req.json();
+    const { question, answer } = await req.json();
+
+    // ✅ Validate inputs
     if (!question || !answer) {
-      return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: "Missing fields: question and answer are required." },
+        { status: 400 }
+      );
     }
 
+    console.log("🧠 Evaluating mock interview answer...");
+    console.log("Question:", question);
+    console.log("Answer:", answer.substring(0, 80) + (answer.length > 80 ? "..." : ""));
+
+    // ✅ Generate evaluation feedback using Gemini
     const feedback = await evaluateAnswerWithGemini(question, answer);
 
-    // optionally persist the evaluation (student results)
-    await addDoc(collection(db, "mock_results"), {
-      studentId,
-      question,
-      answer,
-      feedback,
-      createdAt: new Date().toISOString(),
+    // ✅ Return directly — no database writes
+    return NextResponse.json({
+      success: true,
+      feedback: feedback || "⚠️ No feedback generated.",
     });
-
-    return NextResponse.json({ success: true, feedback });
-  } catch (err) {
-    console.error("evaluate error", err);
-    return NextResponse.json({ success: false, error: "Server error" }, { status: 500 });
+  } catch (err: any) {
+    console.error("❌ Mock Interview Evaluation Error:", err);
+    return NextResponse.json(
+      { success: false, error: err.message || "Internal Server Error" },
+      { status: 500 }
+    );
   }
 }

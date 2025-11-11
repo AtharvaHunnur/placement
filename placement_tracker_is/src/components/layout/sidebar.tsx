@@ -168,7 +168,7 @@ export function IntSidebar() {
           </div>
           <div className="mt-auto p-4">
             <Button size="sm" variant="ghost" className="w-full justify-start" asChild>
-                <Link href="/dashboard"><LogOut className="mr-2 h-4 w-4" />Exit Admin</Link>
+                <Link href="/"><LogOut className="mr-2 h-4 w-4" />Exit Admin</Link>
             </Button>
           </div>
         </div>
@@ -197,7 +197,7 @@ export function IntMobileNav() {
           </div>
           <div className="mt-auto border-t p-4">
             <Button size="sm" variant="ghost" className="w-full justify-start" asChild>
-                <Link href="/dashboard"><LogOut className="mr-2 h-4 w-4" />Exit Admin</Link>
+                <Link href="/"><LogOut className="mr-2 h-4 w-4" />Exit Admin</Link>
             </Button>
           </div>
         </SheetContent>
