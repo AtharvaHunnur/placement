@@ -13,7 +13,6 @@ export default function InterviewerLayout({
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
 
-  // Fetch interviewer details from Firestore
   async function fetchInterviewerData(userId: string) {
     try {
       const q = query(collection(db, "int_users"), where("userId", "==", userId));
@@ -29,7 +28,6 @@ export default function InterviewerLayout({
     }
   }
 
-  // Run on mount
   useEffect(() => {
     const storedUserId = localStorage.getItem("userId");
     if (storedUserId) {
@@ -38,10 +36,18 @@ export default function InterviewerLayout({
   }, []);
 
   return (
-    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-      <IntSidebar />
-      <div className="flex flex-col">
-        <header className="flex h-14 items-center justify-between gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
+    <div className="flex h-screen w-full overflow-hidden">
+
+      {/* FIXED SIDEBAR */}
+      <div className="hidden md:block h-full">
+        <IntSidebar />
+      </div>
+
+      {/* MAIN CONTENT AREA (scrolls independently) */}
+      <div className="flex flex-1 flex-col overflow-hidden">
+
+        {/* HEADER */}
+        <header className="flex h-14 items-center justify-between gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6 shrink-0">
           <div className="flex items-center gap-4">
             <IntMobileNav />
             <h1 className="text-lg font-semibold">
@@ -50,10 +56,13 @@ export default function InterviewerLayout({
           </div>
         </header>
 
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
+        {/* PAGE CONTENT - SCROLLABLE */}
+        <main className="flex-1 overflow-y-auto p-4 lg:p-6 bg-background">
           {children}
         </main>
+
       </div>
+
     </div>
   );
 }

@@ -3,18 +3,25 @@ import { AppSidebar } from "@/components/layout/sidebar";
 
 export default function AppLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-      <AppSidebar />
-      <div className="flex flex-col">
+    <div className="flex h-screen w-full overflow-hidden">
+
+      {/* FIXED HEIGHT SIDEBAR */}
+      <div className="hidden md:block h-full">
+        <AppSidebar />
+      </div>
+
+      {/* MAIN CONTENT SCROLLS */}
+      <div className="flex flex-1 flex-col overflow-hidden">
         <AppHeader />
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
-            {children}
+        <main className="flex-1 overflow-y-auto p-4 lg:p-6 bg-background">
+          {children}
         </main>
       </div>
+
     </div>
   );
 }
